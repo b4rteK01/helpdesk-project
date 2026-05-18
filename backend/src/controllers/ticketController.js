@@ -5,7 +5,10 @@ exports.getAllTickets = (req, res) => {
     res.json(tickets);
 };
 
-exports.createTicket = (req, res) => {
-    const newTicket = ticketService.createTicket(req.body);
+exports.createTicket = async (req, res) => {
+    const newTicket = await ticketService.createTicket(
+        req.body,
+        req.user.id
+    );
     res.status(201).json(newTicket);
 };
