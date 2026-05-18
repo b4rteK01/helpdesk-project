@@ -1,3 +1,4 @@
+const pool = require('./config/db');
 const express = require('express');
 
 const app = express();
@@ -19,3 +20,13 @@ app.use('/tickets', ticketRoutes);
 
 const authRoutes = require('./routes/authRoutes');
 app.use('/', authRoutes);
+
+pool.query('SELECT NOW()', (error, result) => {
+    if (error) {
+        console.log('Database connection error');
+        console.log(error);
+    } else {
+        console.log('Database connected');
+        console.log(result.rows);
+    }
+});
