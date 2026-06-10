@@ -4,10 +4,12 @@ import { createTicket } from '../api/client';
 export default function TicketForm({ onCreated }) {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
+  const [priority, setPriority] = useState('LOW');
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
+  
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -28,7 +30,11 @@ export default function TicketForm({ onCreated }) {
 
     setLoading(true);
     try {
-      const ticket = await createTicket(t, d);
+      const ticket = await createTicket(
+        t,
+        d,
+        priority
+      );
       setSuccess(`Zgłoszenie #${ticket.id} zostało utworzone.`);
       setTitle('');
       setDescription('');
@@ -54,6 +60,7 @@ export default function TicketForm({ onCreated }) {
     setOpen(false);
     setTitle('');
     setDescription('');
+    setPriority('LOW');
     setError('');
     setSuccess('');
   }
@@ -105,6 +112,28 @@ export default function TicketForm({ onCreated }) {
         </div>
 
         <div className="field">
+          <label
+            htmlFor="ticket-priority"
+            className="field-label"
+          >
+            Priorytet
+          </label>
+
+          <select
+            id="ticket-priority"
+            className="field-input"
+            value={priority}
+            onChange={e => setPriority(e.target.value)}
+            disabled={loading}
+          >
+            <option value="LOW">Niski</option>
+            <option value="MEDIUM">Średni</option>
+            <option value="HIGH">Wysoki</option>
+            <option value="CRITICAL">Krytyczny</option>
+          </select>
+        </div>
+
+        <div className="field">
           <label htmlFor="ticket-desc" className="field-label">
             Opis <span className="field-required" aria-hidden="true">*</span>
           </label>
@@ -134,7 +163,7 @@ export default function TicketForm({ onCreated }) {
         {success && (
           <div className="alert alert--success" role="status">
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <circle cx="8" cy="8" r="7" stroke="currentColor" strokeWidth="1.5"/>
+              <cirhandlecancelcle cx="8" cy="8" r="7" stroke="currentColor" strokeWidth="1.5"/>
               <path d="M5 8l2.5 2.5L11 5.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
             </svg>
             {success}

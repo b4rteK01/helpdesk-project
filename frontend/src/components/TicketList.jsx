@@ -1,9 +1,22 @@
 import { useState } from 'react';
 
 const PRIORITY_MAP = {
-  high:   { label: 'Wysoki',  color: 'var(--status-high)' },
-  medium: { label: 'Średni',  color: 'var(--status-medium)' },
-  low:    { label: 'Niski',   color: 'var(--status-low)' },
+  LOW: {
+    label: 'Niski',
+    color: 'var(--status-low)'
+  },
+  MEDIUM: {
+    label: 'Średni',
+    color: 'var(--status-medium)'
+  },
+  HIGH: {
+    label: 'Wysoki',
+    color: 'var(--status-high)'
+  },
+  CRITICAL: {
+    label: 'Krytyczny',
+    color: 'var(--status-high)'
+  }
 };
 
 function formatDate(iso) {
@@ -32,7 +45,9 @@ function StatusDot({ status }) {
 }
 
 function TicketRow({ ticket, onClick, selected }) {
-  const priority = PRIORITY_MAP[ticket.priority] || PRIORITY_MAP.low;
+  const priority =
+  PRIORITY_MAP[ticket.priority] ||
+  PRIORITY_MAP.LOW;
 
   return (
     <article
@@ -79,7 +94,9 @@ function TicketRow({ ticket, onClick, selected }) {
 }
 
 function TicketDetail({ ticket, onClose }) {
-  const priority = PRIORITY_MAP[ticket.priority] || PRIORITY_MAP.low;
+  const priority =
+  PRIORITY_MAP[ticket.priority] ||
+  PRIORITY_MAP.LOW;
 
   return (
     <div className="ticket-detail animate-fade">

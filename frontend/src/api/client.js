@@ -52,10 +52,18 @@ export async function fetchTickets() {
   return request('/tickets');
 }
 
-export async function createTicket(title, description) {
+export async function createTicket(
+  title,
+  description,
+  priority
+) {
   return request('/tickets', {
     method: 'POST',
-    body: JSON.stringify({ title, description }),
+    body: JSON.stringify({
+      title,
+      description,
+      priority
+    }),
   });
 }
 

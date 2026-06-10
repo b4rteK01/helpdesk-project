@@ -1,18 +1,48 @@
 module.exports = (req, res, next) => {
-    const { title, description } = req.body;
+    const {
+        title,
+        description,
+        priority
+    } = req.body;
 
-    //czy istanieje
     if (!title || !description) {
         return res.status(400).json({
-            error: "Title and description are required"
+            error: 'Title and description are required'
         });
     }
 
-    //jaki typ
-    if (typeof title !== 'string' || typeof description !== 'string') {
+    if (
+        typeof title !== 'string' ||
+        typeof description !== 'string'
+    ) {
         return res.status(400).json({
-            error: "Title and description are required"
+            error: 'Invalid data type'
         });
     }
-    next()
-}
+
+    if (
+        title.trim().length < 3 ||
+        description.trim().length < 5
+    ) {
+        return res.status(400).json({
+            error: 'Title or description too short'
+        });
+    }
+
+    if (priority) {
+        const allowedPriorities = [
+            'LOW',
+            'MEDIUM',
+            'HIGH',
+            'CRITICAL'
+        ];
+
+        if (!allowedPriorities.includes(priority)) {
+            return res.status(400).json({
+                error: 'Invalid priority'
+            });
+        }
+    }
+
+    next();
+};

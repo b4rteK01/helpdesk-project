@@ -6,7 +6,7 @@ const validateTicket = require('../middleware/validateTicket');
 const authMiddleware = require('../middleware/authMiddleware');
 const adminMiddleware = require('../middleware/adminMiddleware');
 
-//GET /tickets/admin
+// GET /tickets/admin
 router.get(
     '/admin',
     authMiddleware,
@@ -18,25 +18,41 @@ router.get(
     }
 );
 
-//GET /tickets
+// GET /tickets
 router.get(
-    '/', 
-    authMiddleware, 
+    '/',
+    authMiddleware,
     ticketController.getAllTickets
 );
 
-//POST /tickets
+// POST /tickets
 router.post(
     '/',
-    authMiddleware, 
-    validateTicket, 
+    authMiddleware,
+    validateTicket,
     ticketController.createTicket
 );
 
-//PUT /tickets
+// GET /tickets/:id
 router.get(
     '/:id',
+    authMiddleware,
     ticketController.getTicketById
+);
+
+// PUT /tickets/:id
+router.put(
+    '/:id',
+    authMiddleware,
+    validateTicket,
+    ticketController.updateTicket
+);
+
+// DELETE /tickets/:id
+router.delete(
+    '/:id',
+    authMiddleware,
+    ticketController.deleteTicket
 );
 
 module.exports = router;
