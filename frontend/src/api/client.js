@@ -1,0 +1,65 @@
+/**
+ * API Client — centralne miejsce wywołań backendu.
+ * Token JWT jest dołączany do każdego chronionego żądania (W8).
+ * Brak tokenu lub 401 powoduje wylogowanie (W8).
+ * Używamy względnych URL — Vite proxy kieruje ruch do localhost:3000.
+ */
+
+const BASE_URL = '';   // puste = względne URL, proxy Vite obsługuje routing
+
+function getToken() {
+  return sessionStorage.getItem('hd_token');
+}
+
+async function request(path, options = {}) {
+  const token = getToken();
+  const headers = {
+    'Content-Type': 'application/json',
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...options.headers,
+  };
+
+  const res = await fetch(`${BASE_URL}${path}`, {
+    ...options,
+    headers,
+  });
+
+  if (res.status === 401) {
+    sessionStorage.removeItem('hd_token');
+    window.dispatchEvent(new Event('hd:logout'));
+    throw new Error('Sesja wygasła. Zaloguj się ponownie.');
+  }
+
+  const data = await res.json().catch(() => ({}));
+
+  if (!res.ok) {
+    throw new Error(data.error || `Błąd serwera (${res.status})`);
+  }
+
+  return data;
+}
+
+/* ---- Auth ---- */
+export async function login(username, password) {
+  return request('/login', {
+    method: 'POST',
+    body: JSON.stringify({ username, password }),
+  });
+}
+
+/* ---- Tickets ---- */
+export async function fetchTickets() {
+  return request('/tickets');
+}
+
+export async function createTicket(title, description) {
+  return request('/tickets', {
+    method: 'POST',
+    body: JSON.stringify({ title, description }),
+  });
+}
+
+/* ---- Admin ---- */
+export async function fetchAdminPanel() {
+  return request('/tickets/admin');
+}
