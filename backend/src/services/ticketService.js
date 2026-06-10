@@ -25,7 +25,11 @@ const db = require('../config/db');
 
 exports.getAllTickets = async () => {
     const result = await db.query(
-        'SELECT * FROM tickets ORDER BY created_at DESC'
+        `
+        SELECT *
+        FROM tickets
+        ORDER BY id DESC
+        `
     );
 
     return result.rows;

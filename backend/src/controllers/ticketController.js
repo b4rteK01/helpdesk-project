@@ -1,8 +1,18 @@
 const ticketService = require('../services/ticketService');
 
-exports.getAllTickets = (req, res) => {
-    const tickets = ticketService.getAllTickets();
-    res.json(tickets);
+exports.getAllTickets = async (req, res) => {
+    try {
+        const tickets =
+            await ticketService.getAllTickets();
+
+        res.json(tickets);
+    } catch (error) {
+        console.error(error);
+
+        res.status(500).json({
+            message: 'Server error'
+        });
+    }
 };
 
 exports.createTicket = async (req, res) => {
