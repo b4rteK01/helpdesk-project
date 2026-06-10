@@ -12,3 +12,25 @@ exports.createTicket = async (req, res) => {
     );
     res.status(201).json(newTicket);
 };
+
+exports.getTicketById = async (req, res) => {
+    try {
+        const ticket = await ticketService.getTicketById(
+            req.params.id
+        );
+
+        if (!ticket) {
+            return res.status(404).json({
+                message: 'Ticket not found'
+            });
+        }
+
+        res.json(ticket);
+    } catch (error) {
+        console.error(error);
+
+        res.status(500).json({
+            message: 'Server error'
+        });
+    }
+};

@@ -35,8 +35,8 @@ router.post(
 
 //PUT /tickets
 router.get(
-    '/:id', validateTicket, 
-    ticketController.createTicket
+    '/:id',
+    ticketController.getTicketById
 );
 
 module.exports = router;

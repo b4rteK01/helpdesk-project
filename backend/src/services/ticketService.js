@@ -20,3 +20,22 @@ exports.createTicket = async (data, userId) => {
     return result.rows[0];
 
 };
+
+const db = require('../config/db');
+
+exports.getAllTickets = async () => {
+    const result = await db.query(
+        'SELECT * FROM tickets ORDER BY created_at DESC'
+    );
+
+    return result.rows;
+};
+
+exports.getTicketById = async (id) => {
+    const result = await db.query(
+        'SELECT * FROM tickets WHERE id = $1',
+        [id]
+    );
+
+    return result.rows[0];
+};
