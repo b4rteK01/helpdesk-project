@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { updateTicketStatus } from '../api/client';
 
 const PRIORITY_MAP = {
   LOW: {
@@ -28,14 +29,15 @@ function formatDate(iso) {
 }
 
 function StatusDot({ status }) {
-  const isOpen = status === 'open' || !status;
+  const isOpen = status === 'OPEN' || !status;
+
   return (
     <span
       className={`status-dot${isOpen ? ' status-dot--pulse' : ''}`}
       style={{
         background: isOpen
           ? 'var(--status-open)'
-          : status === 'pending'
+          : status === 'PENDING'
             ? 'var(--status-pending)'
             : 'var(--status-closed)',
       }}
@@ -63,8 +65,8 @@ function TicketRow({ ticket, onClick, selected }) {
           <span className="ticket-id">#{String(ticket.id).padStart(4, '0')}</span>
           <StatusDot status={ticket.status} />
           <span className="ticket-status-label">
-            {ticket.status === 'pending' ? 'W toku' :
-             ticket.status === 'closed'  ? 'Zamknięte' : 'Otwarte'}
+            {ticket.status === 'PENDING' ? 'W toku' :
+            ticket.status === 'CLOSED'  ? 'Zamknięte' : 'Otwarte'}
           </span>
         </div>
         <h3 className="ticket-title">{ticket.title}</h3>
@@ -98,6 +100,19 @@ function TicketDetail({ ticket, onClose }) {
   PRIORITY_MAP[ticket.priority] ||
   PRIORITY_MAP.LOW;
 
+  const handleStatusChange = async (e) => {
+    try {
+      await updateTicketStatus(
+        ticket.id,
+        e.target.value
+      );
+
+      window.location.reload();
+    } catch (err) {
+      alert(err.message);
+    }
+  };
+
   return (
     <div className="ticket-detail animate-fade">
       <div className="ticket-detail-header">
@@ -115,8 +130,15 @@ function TicketDetail({ ticket, onClose }) {
       <div className="ticket-detail-meta">
         <div className="meta-chip">
           <StatusDot status={ticket.status} />
-          {ticket.status === 'pending' ? 'W toku' :
-           ticket.status === 'closed'  ? 'Zamknięte' : 'Otwarte'}
+
+          <select
+            value={ticket.status}
+            onChange={handleStatusChange}
+          >
+            <option value="OPEN">Otwarte</option>
+            <option value="PENDING">W toku</option>
+            <option value="CLOSED">Zamknięte</option>
+          </select>
         </div>
         {ticket.priority && (
           <div
@@ -134,6 +156,22 @@ function TicketDetail({ ticket, onClose }) {
           {formatDate(ticket.created_at)}
         </div>
       </div>
+
+      {ticket.username && (
+        <div className="meta-chip">
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true">
+            <circle cx="6.5" cy="4" r="2.3" stroke="currentColor" strokeWidth="1.3"/>
+            <path
+              d="M2.5 11c0-2 1.8-3.5 4-3.5s4 1.5 4 3.5"
+              stroke="currentColor"
+              strokeWidth="1.3"
+              strokeLinecap="round"
+            />
+          </svg>
+
+          Autor: {ticket.username}
+        </div>
+      )}
 
       <div className="ticket-detail-body">
         <p className="ticket-desc">{ticket.description || '(brak opisu)'}</p>

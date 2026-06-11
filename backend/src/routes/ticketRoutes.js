@@ -33,6 +33,22 @@ router.post(
     ticketController.createTicket
 );
 
+// GET /tickets/stats
+router.get(
+    '/stats',
+    authMiddleware,
+    adminMiddleware,
+    ticketController.getTicketStats
+);
+
+// PUT /tickets/:id/status
+router.put(
+    '/:id/status',
+    authMiddleware,
+    adminMiddleware,
+    ticketController.updateTicketStatus
+);
+
 // GET /tickets/:id
 router.get(
     '/:id',

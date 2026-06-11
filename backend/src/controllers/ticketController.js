@@ -100,3 +100,52 @@ exports.deleteTicket = async (req, res) => {
         });
     }
 };
+
+exports.getTicketStats = async (req, res) => {
+    try {
+        const stats = await ticketService.getTicketStats();
+        res.json(stats);
+    } catch (error) {
+        console.error(error);
+
+        res.status(500).json({
+            message: 'Server error'
+        });
+    }
+};
+
+exports.updateTicketStatus = async (req, res) => {
+    try {
+        const allowedStatuses = [
+            'OPEN',
+            'PENDING',
+            'CLOSED'
+        ];
+
+        if (!allowedStatuses.includes(req.body.status)) {
+            return res.status(400).json({
+                message: 'Invalid status'
+            });
+        }
+
+        const ticket =
+            await ticketService.updateTicketStatus(
+                req.params.id,
+                req.body.status
+            );
+
+        if (!ticket) {
+            return res.status(404).json({
+                message: 'Ticket not found'
+            });
+        }
+        res.json(ticket);
+
+    } catch (error) {
+        console.error(error);
+
+        res.status(500).json({
+            message: 'Server error'
+        });
+    }
+};

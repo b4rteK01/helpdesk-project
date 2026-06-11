@@ -26,9 +26,13 @@ exports.createTicket = async (data, userId) => {
 exports.getAllTickets = async () => {
     const result = await pool.query(
         `
-        SELECT *
+        SELECT
+            tickets.*,
+            users.username
         FROM tickets
-        ORDER BY id DESC
+        JOIN users
+            ON users.id = tickets.user_id
+        ORDER BY tickets.id DESC
         `
     );
     return result.rows;
@@ -77,5 +81,33 @@ exports.deleteTicket = async (id) => {
         `,
         [id]
     );
+    return result.rows[0];
+};
+
+exports.getTicketStats = async () => {
+    const result = await pool.query(`
+        SELECT
+            COUNT(*) AS total,
+            COUNT(*) FILTER (WHERE status = 'OPEN') AS open,
+            COUNT(*) FILTER (WHERE status = 'PENDING') AS pending,
+            COUNT(*) FILTER (WHERE status = 'CLOSED') AS closed,
+            COUNT(*) FILTER (WHERE priority = 'CRITICAL') AS critical
+        FROM tickets
+    `);
+
+    return result.rows[0];
+};
+
+exports.updateTicketStatus = async (id, status) => {
+    const result = await pool.query(
+        `
+        UPDATE tickets
+        SET status = $1
+        WHERE id = $2
+        RETURNING *
+        `,
+        [status, id]
+    );
+
     return result.rows[0];
 };

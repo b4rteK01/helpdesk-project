@@ -1,9 +1,9 @@
-/**
+/*
  * API Client — centralne miejsce wywołań backendu.
  * Token JWT jest dołączany do każdego chronionego żądania (W8).
  * Brak tokenu lub 401 powoduje wylogowanie (W8).
  * Używamy względnych URL — Vite proxy kieruje ruch do localhost:3000.
- */
+*/
 
 const BASE_URL = '';   // puste = względne URL, proxy Vite obsługuje routing
 
@@ -63,6 +63,18 @@ export async function createTicket(
       title,
       description,
       priority
+    }),
+  });
+}
+
+export async function updateTicketStatus(
+  id,
+  status
+) {
+  return request(`/tickets/${id}/status`, {
+    method: 'PUT',
+    body: JSON.stringify({
+      status
     }),
   });
 }
