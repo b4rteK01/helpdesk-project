@@ -175,20 +175,6 @@ function TicketDetail({ ticket, user, onClose }) {
   }
 };
 
-  <ConfirmModal
-    open={showDeleteConfirm}
-    title="Usuń zgłoszenie"
-    message="Czy na pewno chcesz usunąć zgłoszenie?"
-    confirmText="Usuń"
-    danger={true}
-    onCancel={() =>
-      setShowDeleteConfirm(false)
-    }
-    onConfirm={() => {
-      setShowDeleteConfirm(false);
-      handleDelete();
-    }}
-  />
   return (
     <div className="ticket-detail animate-fade">
       <div className="ticket-detail-header">
@@ -348,6 +334,20 @@ function TicketDetail({ ticket, user, onClose }) {
           </div>
         )}
       </div>
+        <ConfirmModal
+          open={showDeleteConfirm}
+          title="Usuń zgłoszenie"
+          message="Czy na pewno chcesz usunąć zgłoszenie?"
+          confirmText="Usuń"
+          danger={true}
+          onCancel={() =>
+            setShowDeleteConfirm(false)
+          }
+          onConfirm={() => {
+            setShowDeleteConfirm(false);
+            handleDelete();
+          }}
+        />
     </div>
   );
 }

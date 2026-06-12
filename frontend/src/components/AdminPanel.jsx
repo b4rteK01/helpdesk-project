@@ -1,12 +1,23 @@
 import { useState, useEffect } from 'react';
 import {
   fetchAdminPanel,
-  fetchTicketStats
+  fetchTicketStats,
+  fetchUsers,
+  deleteUser,
+  changeUserPassword
 } from '../api/client';
+import ConfirmModal from './ConfirmModal';
 
 
 export default function AdminPanel() {
   const [data, setData] = useState(null);
+  const [users, setUsers] = useState([]);
+  const [selectedUser, setSelectedUser] = useState(null);
+  const [passwordUser, setPasswordUser] = useState(null);
+  const [adminPassword, setAdminPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [deleteAdminPassword, setDeleteAdminPassword] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -18,8 +29,10 @@ export default function AdminPanel() {
         await fetchAdminPanel();
 
         const stats = await fetchTicketStats();
+        const users = await fetchUsers();
 
         setData(stats);
+        setUsers(users);
       } catch (err) {
         setError(err.message || 'Błąd dostępu do panelu admina.');
       } finally {
@@ -28,6 +41,71 @@ export default function AdminPanel() {
     }
     load();
   }, []);
+
+  const handleDeleteUser = async () => {
+    try {
+
+      await deleteUser(
+        selectedUser.id,
+        deleteAdminPassword
+      );
+
+      setUsers(prev =>
+        prev.filter(
+          user =>
+            user.id !== selectedUser.id
+        )
+      );
+
+      setSelectedUser(null);
+      setDeleteAdminPassword('');
+
+    } catch (err) {
+      setError(
+        err.message ||
+        'Nie udało się usunąć użytkownika.'
+      );
+    }
+  };
+
+  const handlePasswordChange = async () => {
+
+    try {
+
+      if (newPassword !== confirmPassword) {
+        setError(
+          'Hasła nie są zgodne.'
+        );
+        return;
+      }
+
+      if (newPassword.length < 6) {
+        setError(
+          'Hasło musi mieć co najmniej 6 znaków.'
+        );
+        return;
+      }
+
+      await changeUserPassword(
+        passwordUser.id,
+        adminPassword,
+        newPassword
+      );
+
+      setPasswordUser(null);
+
+      setAdminPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
+
+    } catch (err) {
+
+      setError(
+        err.message ||
+        'Nie udało się zmienić hasła.'
+      );
+    }
+  };
 
   return (
     <section className="admin-panel animate-fade">
@@ -117,7 +195,64 @@ export default function AdminPanel() {
                 {data.closed}
               </span>
             </div>
+          </div>
+          <div className="users-section">
+              <h3 className="users-title">
+                Użytkownicy
+              </h3>
 
+              <div className="users-table">
+
+                <div className="user-row user-row--header">
+                  <span>ID</span>
+                  <span>Login</span>
+                  <span>Rola</span>
+                  <span>Akcje</span>
+                </div>
+
+                {users.map(user => (
+                  <div
+                    key={user.id}
+                    className="user-row"
+                  >
+                    <span>{user.id}</span>
+
+                    <span>{user.username}</span>
+
+                    <span>
+                      {user.role}
+                    </span>
+                    <span>
+                      {user.role !== 'admin' && (
+                        <div
+                          style={{
+                            display: 'flex',
+                            gap: '0.5rem',
+                            justifyContent: 'flex-start'
+                          }}
+                        >
+                          <button
+                            className="btn btn--ghost"
+                            onClick={() =>
+                              setPasswordUser(user)
+                            }
+                          >
+                            Hasło
+                          </button>
+                          <button
+                            className="btn btn--ghost"
+                            onClick={() =>
+                              setSelectedUser(user)
+                            }
+                          >
+                            Usuń
+                          </button>
+                        </div>
+                      )}
+                    </span>
+                  </div>
+                ))}
+              </div>
           </div>
         </>
       )}
@@ -209,7 +344,158 @@ export default function AdminPanel() {
           font-family: var(--font-mono); font-size: 0.78rem;
           color: var(--text-secondary);
         }
+
+        .users-section {
+          margin-top: 2rem;
+          width: 100%;
+        }
+
+        .users-title {
+          font-size: 1rem;
+          margin-bottom: 1rem;
+          color: var(--text-primary);
+        }
+
+        .users-table {
+          width: 100%;
+          border: 1px solid var(--border);
+          border-radius: var(--radius-md);
+          overflow: hidden;
+        }
+
+        .user-row {
+          display: grid;
+          grid-template-columns:
+            60px
+            1fr
+            100px
+            220px;
+
+          align-items: center;
+          gap: 1rem;
+
+          padding: 0.85rem 1rem;
+
+          border-bottom: 1px solid var(--border);
+        }
+
+        .user-row:last-child {
+          border-bottom: none;
+        }
+
+        .user-row--header {
+          background: var(--surface-hover);
+          font-weight: 600;
+          align-items: center;
+        }
       `}</style>
+      {selectedUser && (
+        <div className="modal-backdrop">
+          <div className="modal-card">
+            <h3>
+              Usuń użytkownika
+            </h3>
+            <p>
+              {selectedUser.username}
+            </p>
+            <input
+              type="password"
+              placeholder="Hasło administratora"
+              value={deleteAdminPassword}
+              onChange={e =>
+                setDeleteAdminPassword(
+                  e.target.value
+                )
+              }
+            />
+            <div className="modal-actions">
+              <button
+                className="btn btn--ghost"
+                style={{
+                  color: '#ef4444'
+                }}
+                onClick={
+                  handleDeleteUser
+                }
+              >
+                Usuń
+              </button>
+              <button
+                className="btn btn--ghost"
+                onClick={() => {
+                  setSelectedUser(null);
+                  setDeleteAdminPassword('');
+                }}
+              >
+                Anuluj
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {passwordUser && (
+        <div className="modal-backdrop">
+          <div className="modal-card">
+            <h3>
+              Zmiana hasła użytkownika
+            </h3>
+            <p>
+              {passwordUser.username}
+            </p>
+            <input
+              type="password"
+              placeholder="Nowe hasło"
+              value={newPassword}
+              onChange={e =>
+                setNewPassword(
+                  e.target.value
+                )
+              }
+            />
+            <input
+              type="password"
+              placeholder="Powtórz nowe hasło"
+              value={confirmPassword}
+              onChange={e =>
+                setConfirmPassword(
+                  e.target.value
+                )
+              }
+            />
+            <input
+              type="password"
+              placeholder="Hasło administratora"
+              value={adminPassword}
+              onChange={e =>
+                setAdminPassword(
+                  e.target.value
+                )
+              }
+            />
+            <div className="modal-actions">
+              <button
+                className="btn btn--primary"
+                onClick={
+                  handlePasswordChange
+                }
+              >
+                Zmień hasło
+              </button>
+              <button
+                className="btn btn--ghost"
+                onClick={() => {
+                  setPasswordUser(null);
+                  setAdminPassword('');
+                  setNewPassword('');
+                  setConfirmPassword('');
+                }}
+              >
+                Anuluj
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

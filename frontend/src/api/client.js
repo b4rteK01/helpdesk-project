@@ -147,3 +147,36 @@ export async function changePassword(
     }),
   });
 }
+
+export async function fetchUsers() {
+  return request('/users');
+}
+
+export async function deleteUser(
+  id,
+  adminPassword
+) {
+  return request(`/users/${id}`, {
+    method: 'DELETE',
+    body: JSON.stringify({
+      adminPassword
+    })
+  });
+}
+
+export async function changeUserPassword(
+  userId,
+  adminPassword,
+  newPassword
+) {
+  return request(
+    `/users/${userId}/password`,
+    {
+      method: 'PUT',
+      body: JSON.stringify({
+        adminPassword,
+        newPassword
+      }),
+    }
+  );
+}
