@@ -79,7 +79,33 @@ export async function updateTicketStatus(
   });
 }
 
+export async function deleteTicket(id) {
+  return request(`/tickets/${id}`, {
+    method: 'DELETE',
+  });
+}
+
+export async function updateTicket(
+  id,
+  title,
+  description,
+  priority
+) {
+  return request(`/tickets/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify({
+      title,
+      description,
+      priority
+    }),
+  });
+}
+
 /* ---- Admin ---- */
 export async function fetchAdminPanel() {
   return request('/tickets/admin');
+}
+
+export async function fetchTicketStats() {
+  return request('/tickets/stats');
 }

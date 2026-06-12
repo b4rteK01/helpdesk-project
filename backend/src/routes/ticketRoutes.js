@@ -68,6 +68,7 @@ router.put(
 router.delete(
     '/:id',
     authMiddleware,
+    adminMiddleware,
     ticketController.deleteTicket
 );
 

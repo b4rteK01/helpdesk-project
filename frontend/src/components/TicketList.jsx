@@ -1,5 +1,9 @@
 import { useState } from 'react';
-import { updateTicketStatus } from '../api/client';
+import {
+  updateTicketStatus,
+  deleteTicket,
+  updateTicket
+} from '../api/client';
 
 const PRIORITY_MAP = {
   LOW: {
@@ -100,18 +104,64 @@ function TicketDetail({ ticket, onClose }) {
   PRIORITY_MAP[ticket.priority] ||
   PRIORITY_MAP.LOW;
 
+  const [editing, setEditing] = useState(false);
+
+  const [editTitle, setEditTitle] =
+    useState(ticket.title);
+
+  const [editDescription, setEditDescription] =
+    useState(ticket.description);
+
+  const [editPriority, setEditPriority] =
+    useState(ticket.priority);
+
   const handleStatusChange = async (e) => {
+      try {
+        await updateTicketStatus(
+          ticket.id,
+          e.target.value
+        );
+
+        window.location.reload();
+      } catch (err) {
+        alert(err.message);
+      }
+  };
+
+  const handleDelete = async () => {
+    const confirmed = window.confirm(
+      'Czy na pewno usunąć zgłoszenie?'
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
     try {
-      await updateTicketStatus(
-        ticket.id,
-        e.target.value
-      );
+      await deleteTicket(ticket.id);
 
       window.location.reload();
     } catch (err) {
       alert(err.message);
     }
   };
+
+  const handleEditSave = async () => {
+  try {
+    await updateTicket(
+      ticket.id,
+      editTitle,
+      editDescription,
+      editPriority
+    );
+
+    setEditing(false);
+
+    window.location.reload();
+  } catch (err) {
+    alert(err.message);
+  }
+};
 
   return (
     <div className="ticket-detail animate-fade">
@@ -132,8 +182,12 @@ function TicketDetail({ ticket, onClose }) {
           <StatusDot status={ticket.status} />
 
           <select
+            className="field-input"
             value={ticket.status}
             onChange={handleStatusChange}
+            style={{
+              minWidth: '120px'
+            }}
           >
             <option value="OPEN">Otwarte</option>
             <option value="PENDING">W toku</option>
@@ -174,7 +228,90 @@ function TicketDetail({ ticket, onClose }) {
       )}
 
       <div className="ticket-detail-body">
-        <p className="ticket-desc">{ticket.description || '(brak opisu)'}</p>
+        {editing ? (
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '0.75rem'
+            }}
+          >
+            <input
+              className="field-input"
+              value={editTitle}
+              onChange={(e) => setEditTitle(e.target.value)}
+              placeholder="Tytuł"
+            />
+
+            <textarea
+              className="field-input field-textarea"
+              value={editDescription}
+              onChange={(e) => setEditDescription(e.target.value)}
+              rows={5}
+            />
+
+            <select
+              className="field-input"
+              value={editPriority}
+              onChange={(e) => setEditPriority(e.target.value)}
+            >
+              <option value="LOW">Niski</option>
+              <option value="MEDIUM">Średni</option>
+              <option value="HIGH">Wysoki</option>
+              <option value="CRITICAL">Krytyczny</option>
+            </select>
+
+            <div
+              style={{
+                display: 'flex',
+                gap: '0.75rem'
+              }}
+            >
+              <button
+                className="btn btn--primary"
+                onClick={handleEditSave}
+              >
+                Zapisz
+              </button>
+
+              <button
+                className="btn btn--ghost"
+                onClick={() => setEditing(false)}
+              >
+                Anuluj
+              </button>
+            </div>
+          </div>
+        ) : (
+          <p className="ticket-desc">
+            {ticket.description || '(brak opisu)'}
+          </p>
+        )}
+
+        {!editing && (
+          <div
+            style={{
+              marginTop: '1rem',
+              display: 'flex',
+              justifyContent: 'flex-end',
+              gap: '0.75rem'
+            }}
+          >
+            <button
+              className="btn btn--primary"
+              onClick={() => setEditing(true)}
+            >
+              Edytuj
+            </button>
+
+            <button
+              className="btn btn--ghost"
+              onClick={handleDelete}
+            >
+              Usuń zgłoszenie
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

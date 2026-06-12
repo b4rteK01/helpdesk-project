@@ -1,5 +1,9 @@
 import { useState, useEffect } from 'react';
-import { fetchAdminPanel } from '../api/client';
+import {
+  fetchAdminPanel,
+  fetchTicketStats
+} from '../api/client';
+
 
 export default function AdminPanel() {
   const [data, setData] = useState(null);
@@ -11,8 +15,11 @@ export default function AdminPanel() {
       setLoading(true);
       setError('');
       try {
-        const res = await fetchAdminPanel();
-        setData(res);
+        await fetchAdminPanel();
+
+        const stats = await fetchTicketStats();
+
+        setData(stats);
       } catch (err) {
         setError(err.message || 'Błąd dostępu do panelu admina.');
       } finally {
@@ -50,33 +57,70 @@ export default function AdminPanel() {
           {error}
         </div>
       ) : (
-        <div className="admin-success">
-          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-            <circle cx="10" cy="10" r="9" stroke="var(--status-open)" strokeWidth="1.5"/>
-            <path d="M6 10l3 3 5-6" stroke="var(--status-open)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-          </svg>
-          <span>{data?.message || 'Dostęp przyznany.'}</span>
-        </div>
-      )}
+        <>
+          <div className="admin-success">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <circle cx="10" cy="10" r="9" stroke="var(--status-open)" strokeWidth="1.5"/>
+              <path d="M6 10l3 3 5-6" stroke="var(--status-open)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
 
-      <div className="admin-info">
-        <div className="info-row">
-          <span className="info-key">Endpoint</span>
-          <code className="info-val">GET /tickets/admin</code>
-        </div>
-        <div className="info-row">
-          <span className="info-key">Middleware</span>
-          <code className="info-val">authMiddleware → adminMiddleware</code>
-        </div>
-        <div className="info-row">
-          <span className="info-key">Wymagana rola</span>
-          <code className="info-val">admin</code>
-        </div>
-        <div className="info-row">
-          <span className="info-key">Błąd bez uprawnień</span>
-          <code className="info-val">403 Forbidden</code>
-        </div>
-      </div>
+            <span>Dostęp administratora potwierdzony.</span>
+          </div>
+
+          <div className="stats-grid-top">
+
+            <div className="stat-card stat-card--hero">
+              <span className="stat-label">Wszystkie</span>
+              <span className="stat-value">{data.total}</span>
+            </div>
+
+            <div className="stat-card stat-card--hero">
+              <span className="stat-label">Krytyczne</span>
+              <span
+                className="stat-value"
+                style={{ color: 'var(--status-high)' }}
+              >
+                {data.critical}
+              </span>
+            </div>
+
+          </div>
+
+          <div className="stats-grid-bottom">
+
+            <div className="stat-card">
+              <span className="stat-label">Otwarte</span>
+              <span
+                className="stat-value"
+                style={{ color: 'var(--status-open)' }}
+              >
+                {data.open}
+              </span>
+            </div>
+
+            <div className="stat-card">
+              <span className="stat-label">W toku</span>
+              <span
+                className="stat-value"
+                style={{ color: 'var(--status-pending)' }}
+              >
+                {data.pending}
+              </span>
+            </div>
+
+            <div className="stat-card">
+              <span className="stat-label">Zamknięte</span>
+              <span
+                className="stat-value"
+                style={{ color: 'var(--text-secondary)' }}
+              >
+                {data.closed}
+              </span>
+            </div>
+
+          </div>
+        </>
+      )}
 
       <style>{`
         .admin-panel {
@@ -118,6 +162,40 @@ export default function AdminPanel() {
           display: flex; flex-direction: column; gap: 0;
           border: 1px solid var(--border); border-radius: var(--radius-md);
           overflow: hidden;
+        }
+        .stats-grid-top {
+          display: grid;
+          grid-template-columns: repeat(2, 1fr);
+          gap: 1rem;
+          margin-bottom: 1rem;
+        }
+
+        .stats-grid-bottom {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 1rem;
+        }
+        .stat-card {
+          background: var(--surface);
+          border: 1px solid var(--border);
+          border-radius: var(--radius-md);
+          padding: 1rem;
+          display: flex;
+          flex-direction: column;
+          gap: 0.5rem;
+        }
+        .stat-card--hero {
+          min-height: 120px;
+          justify-content: center;
+        }
+        .stat-label {
+          color: var(--text-muted);
+          font-size: 0.8rem;
+        }
+        .stat-value {
+          color: var(--text-primary);
+          font-size: 1.8rem;
+          font-weight: 700;
         }
         .info-row {
           display: flex; align-items: center;
