@@ -57,6 +57,15 @@ exports.updateTicket = async (req, res) => {
             });
         }
 
+        if (
+            req.user.role !== 'admin' &&
+            String(ticket.user_id) !== String(req.user.id)
+        ) {
+            return res.status(403).json({
+                message: 'Access denied'
+            });
+        }
+
         const updatedTicket =
             await ticketService.updateTicket(
                 req.params.id,
@@ -82,6 +91,15 @@ exports.deleteTicket = async (req, res) => {
         if (!ticket) {
             return res.status(404).json({
                 message: 'Ticket not found'
+            });
+        }
+
+        if (
+            req.user.role !== 'admin' &&
+            String(ticket.user_id) !== String(req.user.id)
+        ) {
+            return res.status(403).json({
+                message: 'Access denied'
             });
         }
 

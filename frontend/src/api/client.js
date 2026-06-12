@@ -3,7 +3,7 @@
  * Token JWT jest dołączany do każdego chronionego żądania (W8).
  * Brak tokenu lub 401 powoduje wylogowanie (W8).
  * Używamy względnych URL — Vite proxy kieruje ruch do localhost:3000.
-*/
+ */
 
 const BASE_URL = '';   // puste = względne URL, proxy Vite obsługuje routing
 
@@ -24,16 +24,24 @@ async function request(path, options = {}) {
     headers,
   });
 
-  if (res.status === 401) {
+  if (
+    res.status === 401 &&
+    !path.includes('/users/change-password') &&
+    !path.includes('/users/me')) {
+    const data = await res.json().catch(() => ({}));
+
     sessionStorage.removeItem('hd_token');
     window.dispatchEvent(new Event('hd:logout'));
-    throw new Error('Sesja wygasła. Zaloguj się ponownie.');
+
+    throw new Error(
+      data.error || 'Niepoprawne dane wejściowe.'
+    );
   }
 
   const data = await res.json().catch(() => ({}));
 
   if (!res.ok) {
-    throw new Error(data.error || `Błąd serwera (${res.status})`);
+    throw new Error(data.error || `Brak uprawnień do wykonania tej operacji (${res.status})`);
   }
 
   return data;
@@ -42,6 +50,13 @@ async function request(path, options = {}) {
 /* ---- Auth ---- */
 export async function login(username, password) {
   return request('/login', {
+    method: 'POST',
+    body: JSON.stringify({ username, password }),
+  });
+}
+
+export async function register(username, password) {
+  return request('/register', {
     method: 'POST',
     body: JSON.stringify({ username, password }),
   });
@@ -108,4 +123,27 @@ export async function fetchAdminPanel() {
 
 export async function fetchTicketStats() {
   return request('/tickets/stats');
+}
+
+/* ---- User account ---- */
+export async function deleteMyAccount(password) {
+  return request('/users/me', {
+    method: 'DELETE',
+    body: JSON.stringify({
+      password
+    }),
+  });
+}
+
+export async function changePassword(
+  currentPassword,
+  newPassword
+) {
+  return request('/users/change-password', {
+    method: 'POST',
+    body: JSON.stringify({
+      currentPassword,
+      newPassword
+    }),
+  });
 }

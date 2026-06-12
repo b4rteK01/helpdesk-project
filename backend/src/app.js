@@ -6,13 +6,9 @@ const PORT = 3000;
 
 app.use(express.json());
 
-//endpoint test
+// endpoint test
 app.get('/', (req, res) => {
     res.send('API działa');
-})
-
-app.listen(PORT, () => {
-    console.log(`Serwer działa na porcie ${PORT}`);
 });
 
 const ticketRoutes = require('./routes/ticketRoutes');
@@ -20,6 +16,13 @@ app.use('/tickets', ticketRoutes);
 
 const authRoutes = require('./routes/authRoutes');
 app.use('/', authRoutes);
+
+const userRoutes = require('./routes/userRoutes');
+app.use('/users', userRoutes);
+
+app.listen(PORT, () => {
+    console.log(`Serwer działa na porcie ${PORT}`);
+});
 
 pool.query('SELECT NOW()', (error, result) => {
     if (error) {

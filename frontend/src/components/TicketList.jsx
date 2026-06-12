@@ -4,6 +4,8 @@ import {
   deleteTicket,
   updateTicket
 } from '../api/client';
+import { useToast } from './Toast';
+import ConfirmModal from './ConfirmModal';
 
 const PRIORITY_MAP = {
   LOW: {
@@ -99,10 +101,18 @@ function TicketRow({ ticket, onClick, selected }) {
   );
 }
 
-function TicketDetail({ ticket, onClose }) {
+function TicketDetail({ ticket, user, onClose }) {
   const priority =
   PRIORITY_MAP[ticket.priority] ||
   PRIORITY_MAP.LOW;
+
+  const showToast = useToast();
+  const [showDeleteConfirm, setShowDeleteConfirm] =
+  useState(false);
+
+  const canManageTicket =
+  user?.role === 'admin' ||
+  String(user?.id) === String(ticket.user_id);
 
   const [editing, setEditing] = useState(false);
 
@@ -124,25 +134,22 @@ function TicketDetail({ ticket, onClose }) {
 
         window.location.reload();
       } catch (err) {
-        alert(err.message);
+        showToast(err.message, 'error');
       }
   };
 
   const handleDelete = async () => {
-    const confirmed = window.confirm(
-      'Czy na pewno usunąć zgłoszenie?'
-    );
-
-    if (!confirmed) {
-      return;
-    }
-
     try {
       await deleteTicket(ticket.id);
+      
+      showToast(
+        'Zgłoszenie zostało usunięte.',
+        'success'
+      );
 
       window.location.reload();
     } catch (err) {
-      alert(err.message);
+      showToast(err.message, 'error');
     }
   };
 
@@ -155,14 +162,33 @@ function TicketDetail({ ticket, onClose }) {
       editPriority
     );
 
+    showToast(
+      'Zgłoszenie zostało zaktualizowane.',
+      'success'
+    );
+
     setEditing(false);
 
     window.location.reload();
   } catch (err) {
-    alert(err.message);
+    showToast(err.message, 'error');
   }
 };
 
+  <ConfirmModal
+    open={showDeleteConfirm}
+    title="Usuń zgłoszenie"
+    message="Czy na pewno chcesz usunąć zgłoszenie?"
+    confirmText="Usuń"
+    danger={true}
+    onCancel={() =>
+      setShowDeleteConfirm(false)
+    }
+    onConfirm={() => {
+      setShowDeleteConfirm(false);
+      handleDelete();
+    }}
+  />
   return (
     <div className="ticket-detail animate-fade">
       <div className="ticket-detail-header">
@@ -181,18 +207,25 @@ function TicketDetail({ ticket, onClose }) {
         <div className="meta-chip">
           <StatusDot status={ticket.status} />
 
-          <select
-            className="field-input"
-            value={ticket.status}
-            onChange={handleStatusChange}
-            style={{
-              minWidth: '120px'
-            }}
-          >
-            <option value="OPEN">Otwarte</option>
-            <option value="PENDING">W toku</option>
-            <option value="CLOSED">Zamknięte</option>
-          </select>
+          {user?.role === 'admin' ? (
+            <select
+              className="field-input"
+              value={ticket.status}
+              onChange={handleStatusChange}
+            >
+              <option value="OPEN">Otwarte</option>
+              <option value="PENDING">W toku</option>
+              <option value="CLOSED">Zamknięte</option>
+            </select>
+          ) : (
+            <span>
+              {ticket.status === 'OPEN'
+                ? 'Otwarte'
+                : ticket.status === 'PENDING'
+                ? 'W toku'
+                : 'Zamknięte'}
+            </span>
+          )}
         </div>
         {ticket.priority && (
           <div
@@ -288,7 +321,7 @@ function TicketDetail({ ticket, onClose }) {
           </p>
         )}
 
-        {!editing && (
+        {!editing && canManageTicket && (
           <div
             style={{
               marginTop: '1rem',
@@ -306,7 +339,9 @@ function TicketDetail({ ticket, onClose }) {
 
             <button
               className="btn btn--ghost"
-              onClick={handleDelete}
+              onClick={() =>
+                setShowDeleteConfirm(true)
+              }
             >
               Usuń zgłoszenie
             </button>
@@ -317,7 +352,7 @@ function TicketDetail({ ticket, onClose }) {
   );
 }
 
-export default function TicketList({ tickets, loading, error, onRefresh }) {
+export default function TicketList({ tickets, loading, error, onRefresh, user }) {
   const [selected, setSelected] = useState(null);
   const [search, setSearch] = useState('');
 
@@ -375,7 +410,11 @@ export default function TicketList({ tickets, loading, error, onRefresh }) {
 
       {/* Detail panel */}
       {selected && (
-        <TicketDetail ticket={selected} onClose={() => setSelected(null)} />
+        <TicketDetail
+          ticket={selected}
+          user={user}
+          onClose={() => setSelected(null)}
+        />
       )}
 
       {/* List */}
@@ -429,13 +468,13 @@ export default function TicketList({ tickets, loading, error, onRefresh }) {
           padding: 2px 8px; border-radius: 99px;
           font-family: var(--font-mono);
         }
-        .ticket-controls { display: flex; align-items: center; gap: 0.5rem; }
-        .search-wrap { position: relative; }
+        .ticket-controls { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+        .search-wrap { position: relative;  flex: 1;}
         .search-icon {
           position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
           color: var(--text-muted); pointer-events: none;
         }
-        .search-input { padding-left: 2rem !important; min-width: 200px; }
+        .search-input { padding-left: 2rem !important; min-width: 200px; width: 100%;}
 
         .ticket-list { display: flex; flex-direction: column; gap: 0.5rem; }
 
@@ -468,9 +507,14 @@ export default function TicketList({ tickets, loading, error, onRefresh }) {
         .status-dot--pulse { animation: pulse-dot 2s ease-in-out infinite; }
         .ticket-status-label { font-size: 0.75rem; color: var(--text-secondary); }
         .ticket-title {
-          font-size: 0.92rem; font-weight: 500; color: var(--text-primary);
-          white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-          max-width: 400px;
+          font-size: 0.92rem;
+          font-weight: 500;
+          color: var(--text-primary);
+
+          overflow: hidden;
+          text-overflow: ellipsis;
+
+          width: 100%;
         }
 
         .ticket-row-meta { display: flex; align-items: center; gap: 0.75rem; flex-shrink: 0; }

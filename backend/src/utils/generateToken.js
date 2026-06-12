@@ -4,7 +4,8 @@ const generateToken = (user) => {
     return jwt.sign(
         {
             id: user.id,
-            role:user.role
+            role: user.role,
+            username: user.username
         },
         'supersecretkey',
         {

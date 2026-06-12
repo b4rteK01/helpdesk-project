@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import { login as apiLogin } from '../api/client';
+import { login as apiLogin, register as apiRegister } from '../api/client';
 
 export default function LoginPage({ onLogin }) {
+  const [mode, setMode] = useState('login');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -11,20 +13,37 @@ export default function LoginPage({ onLogin }) {
     e.preventDefault();
     setError('');
 
-    if (!username.trim() || !password) {
+    const trimmedUsername = username.trim();
+
+    if (!trimmedUsername || !password) {
       setError('Podaj login i hasło.');
+      return;
+    }
+
+    if (mode === 'register' && password !== confirmPassword) {
+      setError('Hasła muszą być identyczne.');
       return;
     }
 
     setLoading(true);
     try {
-      const data = await apiLogin(username.trim(), password);
+      const data =
+        mode === 'login'
+          ? await apiLogin(trimmedUsername, password)
+          : await apiRegister(trimmedUsername, password);
+
       onLogin(data.token);
     } catch (err) {
       setError(err.message || 'Błąd logowania.');
     } finally {
       setLoading(false);
     }
+  }
+
+  function toggleMode() {
+    setMode(prev => prev === 'login' ? 'register' : 'login');
+    setError('');
+    setConfirmPassword('');
   }
 
   return (
@@ -43,8 +62,12 @@ export default function LoginPage({ onLogin }) {
           <span className="login-brand-name">Helpdesk</span>
         </div>
 
-        <h1 className="login-title">Logowanie</h1>
-        <p className="login-subtitle">Wprowadź dane dostępowe, aby kontynuować.</p>
+        <h1 className="login-title">{mode === 'login' ? 'Logowanie' : 'Rejestracja'}</h1>
+        <p className="login-subtitle">
+          {mode === 'login'
+            ? 'Wprowadź dane dostępowe, aby kontynuować.'
+            : 'Utwórz nowe konto, aby rozpocząć pracę z systemem.'}
+        </p>
 
         <form onSubmit={handleSubmit} className="login-form" noValidate>
           <div className="field">
@@ -71,12 +94,29 @@ export default function LoginPage({ onLogin }) {
               className="field-input"
               value={password}
               onChange={e => setPassword(e.target.value)}
-              autoComplete="current-password"
+              autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
               placeholder="••••••••"
               disabled={loading}
               maxLength={128}
             />
           </div>
+
+          {mode === 'register' && (
+            <div className="field">
+              <label htmlFor="confirm-password" className="field-label">Powtórz hasło</label>
+              <input
+                id="confirm-password"
+                type="password"
+                className="field-input"
+                value={confirmPassword}
+                onChange={e => setConfirmPassword(e.target.value)}
+                autoComplete="new-password"
+                placeholder="••••••••"
+                disabled={loading}
+                maxLength={128}
+              />
+            </div>
+          )}
 
           {error && (
             <div className="alert alert--error" role="alert">
@@ -92,7 +132,16 @@ export default function LoginPage({ onLogin }) {
             {loading ? (
               <span className="spinner" aria-hidden="true" />
             ) : null}
-            {loading ? 'Logowanie…' : 'Zaloguj się'}
+            {loading ? (mode === 'login' ? 'Logowanie…' : 'Rejestracja…') : (mode === 'login' ? 'Zaloguj się' : 'Utwórz konto')}
+          </button>
+
+          <button
+            type="button"
+            className="btn btn--ghost btn--full"
+            onClick={toggleMode}
+            disabled={loading}
+          >
+            {mode === 'login' ? 'Nie mam konta — rejestracja' : 'Mam już konto — logowanie'}
           </button>
         </form>
       </div>

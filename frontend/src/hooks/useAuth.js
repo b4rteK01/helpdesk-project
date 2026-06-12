@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { deleteMyAccount as apiDeleteMyAccount } from '../api/client';
 
 /**
  * Dekoduje payload JWT bez weryfikacji (weryfikacja po stronie backendu).
@@ -33,6 +34,11 @@ export function useAuth() {
     setUser(null);
   }, []);
 
+  const deleteAccount = useCallback(async () => {
+    await apiDeleteMyAccount();
+    logout();
+  }, [logout]);
+
   /* Nasłuchuj wymuszonego wylogowania (401 z API) */
   useEffect(() => {
     const handler = () => logout();
@@ -57,5 +63,6 @@ export function useAuth() {
     isAdmin: user?.role === 'admin',
     login,
     logout,
+    deleteAccount,
   };
 }

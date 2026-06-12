@@ -6,6 +6,7 @@ import Navbar from './components/Navbar';
 import TicketForm from './components/TicketForm';
 import TicketList from './components/TicketList';
 import AdminPanel from './components/AdminPanel';
+import { ToastProvider } from './components/Toast';
 
 /* ---- Dashboard ---- */
 function Dashboard({ auth }) {
@@ -37,6 +38,7 @@ function Dashboard({ auth }) {
         user={auth.user}
         isAdmin={auth.isAdmin}
         onLogout={auth.logout}
+        onDeleteAccount={auth.deleteAccount}
       />
 
       <main className="dashboard">
@@ -92,6 +94,7 @@ function Dashboard({ auth }) {
                 loading={ticketsLoading}
                 error={ticketsError}
                 onRefresh={loadTickets}
+                user={auth.user}
               />
             </div>
           )}
@@ -152,8 +155,13 @@ function Dashboard({ auth }) {
         }
 
         .content { padding: 1.75rem; min-width: 0; }
-        .content-inner { display: flex; flex-direction: column; gap: 1.5rem; max-width: 820px; }
+        .content-inner {
+          display: flex;
+          flex-direction: column;
+          gap: 1.5rem;
 
+          width: 100%;
+        }
         @media (max-width: 768px) {
           .dashboard { grid-template-columns: 1fr; }
           .sidebar {
@@ -178,5 +186,9 @@ export default function App() {
     return <LoginPage onLogin={auth.login} />;
   }
 
-  return <Dashboard auth={auth} />;
+  return (
+    <ToastProvider>
+      <Dashboard auth={auth} />
+    </ToastProvider>
+  );
 }

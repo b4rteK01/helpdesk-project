@@ -28,9 +28,15 @@ exports.getAllTickets = async () => {
         `
         SELECT
             tickets.*,
-            users.username
+            COALESCE(
+                CASE
+                    WHEN users.role = 'deleted' THEN 'deleted_user'
+                    ELSE users.username
+                END,
+                'deleted_user'
+            ) AS username
         FROM tickets
-        JOIN users
+        LEFT JOIN users
             ON users.id = tickets.user_id
         ORDER BY tickets.id DESC
         `
@@ -41,9 +47,19 @@ exports.getAllTickets = async () => {
 exports.getTicketById = async (id) => {
     const result = await pool.query(
         `
-        SELECT *
+        SELECT
+            tickets.*,
+            COALESCE(
+                CASE
+                    WHEN users.role = 'deleted' THEN 'deleted_user'
+                    ELSE users.username
+                END,
+                'deleted_user'
+            ) AS username
         FROM tickets
-        WHERE id = $1
+        LEFT JOIN users
+            ON users.id = tickets.user_id
+        WHERE tickets.id = $1
         `,
         [id]
     );
